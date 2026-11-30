@@ -4,7 +4,7 @@ n8n community nodes for [Larynth](https://larynth.com). Start workflows from cal
 
 ## Install
 
-In n8n, open Settings, Community Nodes, Install, and enter `n8n-nodes-larynth`. Self-hosted instances can also run `npm install n8n-nodes-larynth` in the n8n user folder.
+In n8n, open Settings, Community Nodes, Install, and enter `@larynth/n8n-nodes-larynth`. Self-hosted instances can also run `npm install @larynth/n8n-nodes-larynth` in the n8n user folder.
 
 ## Credentials
 
