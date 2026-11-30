@@ -1,0 +1,51 @@
+{
+  "name": "n8n-nodes-larynth",
+  "version": "0.1.0",
+  "description": "n8n community nodes for Larynth: call, booking and inbox triggers, contact and call actions",
+  "license": "MIT",
+  "homepage": "https://larynth.com",
+  "keywords": [
+    "n8n-community-node-package",
+    "larynth",
+    "voice-ai",
+    "phone"
+  ],
+  "author": {
+    "name": "Renewbyte Labs Ltd",
+    "email": "dev@larynth.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Larynth-Labs/n8n-nodes-larynth.git"
+  },
+  "scripts": {
+    "build": "n8n-node build",
+    "lint": "n8n-node lint",
+    "lint:fix": "n8n-node lint --fix",
+    "test": "vitest run"
+  },
+  "files": [
+    "dist"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "strict": true,
+    "credentials": [
+      "dist/credentials/LarynthApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/Larynth/Larynth.node.js",
+      "dist/nodes/LarynthTrigger/LarynthTrigger.node.js"
+    ]
+  },
+  "devDependencies": {
+    "@n8n/node-cli": "*",
+    "eslint": "9.29.0",
+    "n8n-workflow": "*",
+    "typescript": "5.9.2",
+    "vitest": "^3.2.4"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  }
+}
