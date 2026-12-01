@@ -80,3 +80,42 @@ export function verifySignature(
 function single(value: string | string[] | undefined): string {
 	return Array.isArray(value) ? (value[0] ?? '') : (value ?? '');
 }
+
+export function problemMessage(body: unknown): string | undefined {
+	if (!body || typeof body !== 'object') {
+		return undefined;
+	}
+	const problem = body as {
+		errors?: Array<{ message?: string; location?: string }>;
+		detail?: string;
+		title?: string;
+		message?: string;
+	};
+	const first = Array.isArray(problem.errors) ? problem.errors[0] : undefined;
+	if (first && first.message) {
+		const field =
+			typeof first.location === 'string' ? first.location.replace(/^(path|query|body)\./, '') : '';
+		return field ? `${field}: ${first.message}` : first.message;
+	}
+	return problem.detail || problem.title || problem.message || undefined;
+}
+
+export function apiErrorMessage(error: unknown): string | undefined {
+	const candidate = error as {
+		response?: { data?: unknown; body?: unknown };
+		cause?: { response?: { data?: unknown; body?: unknown } };
+	};
+	const body =
+		candidate?.response?.data ??
+		candidate?.response?.body ??
+		candidate?.cause?.response?.data ??
+		candidate?.cause?.response?.body;
+	if (typeof body === 'string') {
+		try {
+			return problemMessage(JSON.parse(body));
+		} catch {
+			return undefined;
+		}
+	}
+	return problemMessage(body);
+}

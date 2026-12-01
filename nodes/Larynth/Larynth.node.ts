@@ -8,7 +8,7 @@ import type {
 } from 'n8n-workflow';
 import { NodeApiError, NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
 
-import { BASE_URL, buildContactBody } from '../../lib/larynth';
+import { apiErrorMessage, BASE_URL, buildContactBody } from '../../lib/larynth';
 
 export class Larynth implements INodeType {
 	description: INodeTypeDescription = {
@@ -176,14 +176,15 @@ export class Larynth implements INodeType {
 					returnData.push({ json: result, pairedItem: { item: i } });
 				}
 			} catch (error) {
+				const message = apiErrorMessage(error);
 				if (this.continueOnFail()) {
 					returnData.push({
-						json: { error: (error as Error).message },
+						json: { error: message ?? (error as Error).message },
 						pairedItem: { item: i },
 					});
 					continue;
 				}
-				throw new NodeApiError(this.getNode(), error as JsonObject, { itemIndex: i });
+				throw new NodeApiError(this.getNode(), error as JsonObject, { itemIndex: i, message });
 			}
 		}
 		return [returnData];

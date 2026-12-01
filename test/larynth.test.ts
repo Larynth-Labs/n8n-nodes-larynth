@@ -1,7 +1,13 @@
 import { createHmac } from 'crypto';
 import { describe, expect, it } from 'vitest';
 
-import { buildContactBody, buildSubscription, verifySignature } from '../lib/larynth';
+import {
+	apiErrorMessage,
+	buildContactBody,
+	buildSubscription,
+	problemMessage,
+	verifySignature,
+} from '../lib/larynth';
 
 const keyBytes = Buffer.from('0123456789abcdef0123456789abcdef');
 const secret = `whsec_${keyBytes.toString('base64')}`;
@@ -65,5 +71,41 @@ describe('request building', () => {
 		expect(
 			buildContactBody({ first_name: 'Ada', email: '', tags: 'vip, lead', custom_fields: '{"a":1}' }),
 		).toEqual({ first_name: 'Ada', tags: ['vip', 'lead'], custom_fields: { a: 1 } });
+	});
+});
+
+describe('api error messages', () => {
+	const validation = {
+		title: 'Validation failed',
+		detail: 'validation failed',
+		errors: [
+			{
+				message: 'expected string to match pattern ^[a-z0-9]{2,8}_[0-9A-HJKMNP-TV-Z]{26}$',
+				location: 'path.call_id',
+			},
+		],
+	};
+
+	it('prefers the first field error with its field name', () => {
+		expect(problemMessage(validation)).toBe(
+			'call_id: expected string to match pattern ^[a-z0-9]{2,8}_[0-9A-HJKMNP-TV-Z]{26}$',
+		);
+	});
+
+	it('falls back to detail, then title', () => {
+		expect(problemMessage({ detail: 'e164 is not valid', title: 'Bad' })).toBe('e164 is not valid');
+		expect(problemMessage({ title: 'Not found' })).toBe('Not found');
+		expect(problemMessage({})).toBeUndefined();
+		expect(problemMessage(undefined)).toBeUndefined();
+	});
+
+	it('reads the problem body from an axios style error', () => {
+		expect(apiErrorMessage({ response: { status: 422, data: validation } })).toMatch(/^call_id: /);
+	});
+
+	it('reads a JSON string body and a wrapped cause', () => {
+		expect(apiErrorMessage({ response: { body: JSON.stringify(validation) } })).toMatch(/^call_id: /);
+		expect(apiErrorMessage({ cause: { response: { data: { detail: 'gone' } } } })).toBe('gone');
+		expect(apiErrorMessage(new Error('socket hang up'))).toBeUndefined();
 	});
 });
