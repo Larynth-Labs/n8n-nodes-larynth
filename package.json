@@ -1,6 +1,6 @@
 {
   "name": "@larynth/n8n-nodes-larynth",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "n8n community nodes for Larynth: call, booking and inbox triggers, contact and call actions",
   "license": "MIT",
   "homepage": "https://larynth.com",
